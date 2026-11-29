@@ -14,8 +14,14 @@ class TicketController extends Controller
     public function index()
     {
         $this->authorize('viewAny', Ticket::class);
-        $tickets = Ticket::latest()->get();
-        return view('tickets.index', compact('tickets'));
+        $tickets = Ticket::withCount('pesertas')->latest()->get();
+        $ticketStats = [
+            'total_tiers' => $tickets->count(),
+            'total_quota' => $tickets->sum('kuota'),
+            'total_sold'  => $tickets->sum('pesertas_count'),
+        ];
+
+        return view('tickets.index', compact('tickets', 'ticketStats'));
     }
 
     /**

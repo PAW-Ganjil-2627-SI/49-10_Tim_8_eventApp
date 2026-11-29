@@ -1,70 +1,65 @@
-@extends('layouts.app')
+@extends('layouts.eventapp')
 
-@section('title', 'Form Pengelolaan Tiket')
+@section('title', 'EventApp — Tambah Kategori Tiket')
+@section('page_title', 'Tambah Tiket')
 
 @section('content')
-<div class="max-w-xl mx-auto bg-white p-6 rounded-lg shadow-md my-8 border border-gray-100">
-    <h2 class="text-xl font-bold mb-4">Tambah Data Tiket</h2>
+<div class="max-w-2xl mx-auto">
+  <section class="bg-surface rounded-outer p-xl shadow-[0_10px_30px_-10px_rgba(17,19,34,0.05)] border border-border-subtle">
+    <div class="flex items-center justify-between gap-base mb-lg flex-wrap">
+      <div>
+        <span class="font-headline text-label-sm px-sm py-xs rounded-full bg-primary-soft text-primary inline-block mb-xs">Modul C • Khusus Admin</span>
+        <h2 class="font-headline text-headline-md text-ink-primary">Form Tambah Data Tiket</h2>
+      </div>
+      <a href="{{ route('tickets.index') }}" class="min-h-[40px] inline-flex items-center px-md py-xs rounded-button border border-border-subtle text-ink-secondary font-body text-label-md hover:bg-canvas-bg">
+        &larr; Kembali
+      </a>
+    </div>
 
-    <form action="{{ route('tickets.store') }}" method="POST" enctype="multipart/form-data">
-        @csrf
+    <form action="{{ route('tickets.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-base">
+      @csrf
 
-        <div class="mb-4">
-            <label class="block font-semibold text-sm mb-1">Tipe Tiket:</label>
-            <select name="tipe_tiket" required class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-1 focus:ring-blue-500">
-                <option value="">-- Pilih Tipe --</option>
-                <option value="Early Bird" {{ old('tipe_tiket') == 'Early Bird' ? 'selected' : '' }}>Early Bird</option>
-                <option value="Regular" {{ old('tipe_tiket') == 'Regular' ? 'selected' : '' }}>Regular</option>
-                <option value="VIP" {{ old('tipe_tiket') == 'VIP' ? 'selected' : '' }}>VIP</option>
-            </select>
-            @error('tipe_tiket')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-            @enderror
+      <div>
+        <label for="tipe_tiket" class="block font-body text-label-md text-ink-primary mb-xs">Tipe Tiket *</label>
+        <input id="tipe_tiket" name="tipe_tiket" type="text" list="tipe-tiket-presets" value="{{ old('tipe_tiket') }}" required placeholder="cth. Early Bird / Regular / VIP" class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary focus:border-primary focus:ring-0">
+        <datalist id="tipe-tiket-presets">
+          <option value="Early Bird">
+          <option value="Regular">
+          <option value="VIP">
+        </datalist>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-base">
+        <div>
+          <label for="harga" class="block font-body text-label-md text-ink-primary mb-xs">Harga (Rp) *</label>
+          <input id="harga" name="harga" type="number" min="0" step="1000" value="{{ old('harga') }}" required placeholder="100000" class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary tabular-nums focus:border-primary focus:ring-0">
         </div>
 
-        <div class="mb-4">
-            <label class="block font-semibold text-sm mb-1">Harga (Rp):</label>
-            <input type="number" name="harga" value="{{ old('harga') }}" placeholder="Contoh: 100000" required 
-                   class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-1 focus:ring-blue-500">
-            @error('harga')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-            @enderror
+        <div>
+          <label for="kuota" class="block font-body text-label-md text-ink-primary mb-xs">Kuota Kursi *</label>
+          <input id="kuota" name="kuota" type="number" min="1" value="{{ old('kuota') }}" required placeholder="50" class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary tabular-nums focus:border-primary focus:ring-0">
         </div>
+      </div>
 
-        <div class="mb-4">
-            <label class="block font-semibold text-sm mb-1">Kuota:</label>
-            <input type="number" name="kuota" value="{{ old('kuota') }}" placeholder="Contoh: 50" required 
-                   class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-1 focus:ring-blue-500">
-            @error('kuota')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+      <div>
+        <label for="benefit" class="block font-body text-label-md text-ink-primary mb-xs">Benefit / Fasilitas *</label>
+        <textarea id="benefit" name="benefit" rows="3" required placeholder="E-Sertifikat, Snack, Modul Workshop..." class="w-full px-md py-sm rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary focus:border-primary focus:ring-0">{{ old('benefit') }}</textarea>
+      </div>
 
-        <div class="mb-4">
-            <label class="block font-semibold text-sm mb-1">Benefit:</label>
-            <textarea name="benefit" rows="3" placeholder="Sertifikat, Snack, Modul Workshop..." required 
-                      class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-1 focus:ring-blue-500">{{ old('benefit') }}</textarea>
-            @error('benefit')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+      <div>
+        <label for="gambar" class="block font-body text-label-md text-ink-primary mb-xs">Poster / Foto Tiket (Opsional, maks. 2 MB)</label>
+        <input id="gambar" name="gambar" type="file" accept="image/*" class="w-full h-11 px-sm py-2 rounded-control bg-canvas-bg border border-border-subtle font-body text-label-md text-ink-secondary file:mr-sm file:py-xs file:px-sm file:rounded-button file:border-0 file:bg-primary-soft file:text-primary file:font-headline file:text-label-sm cursor-pointer">
+      </div>
 
-        <div class="mb-5">
-            <label class="block font-semibold text-sm mb-1">Foto Tiket (Opsional):</label>
-            <input type="file" name="gambar" accept="image/*" class="w-full border border-gray-300 p-1.5 rounded text-sm bg-white">
-            @error('gambar')
-                <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <div class="flex space-x-2">
-            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded font-medium text-sm transition">
-                Simpan Tiket
-            </button>
-            <a href="{{ route('tickets.index') }}" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded inline-block font-medium text-sm transition">
-                Batal
-            </a>
-        </div>
+      <div class="flex items-center justify-end gap-md pt-sm">
+        <a href="{{ route('tickets.index') }}" class="min-h-[44px] inline-flex items-center px-base py-sm rounded-button border border-border-subtle text-ink-secondary font-body text-body-md hover:bg-canvas-bg">
+          Batal
+        </a>
+        <button type="submit" class="min-h-[44px] px-xl py-sm rounded-button bg-primary text-on-primary font-headline text-body-md hover:bg-primary-dark transition-colors shadow-[0_10px_22px_-6px_rgba(111,38,252,0.38)]">
+          Simpan Tiket
+        </button>
+      </div>
     </form>
+  </section>
 </div>
 @endsection

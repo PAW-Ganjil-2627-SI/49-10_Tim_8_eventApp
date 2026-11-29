@@ -264,4 +264,41 @@ class RoleAccessControlTest extends TestCase
         $pesertaA->delete();
         $pesertaB->delete();
     }
+
+    /**
+     * Rule 12 (Dashboard UI & RBAC): Admin melihat tombol tambah modul, Peserta tidak melihat tombol admin.
+     */
+    public function test_dashboard_renders_role_specific_controls(): void
+    {
+        $adminResponse = $this->actingAs($this->admin)->get('/dashboard');
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertSee('EventApp');
+        $adminResponse->assertSee('ADMINISTRATOR');
+        $adminResponse->assertSee('+ Tambah Event');
+        $adminResponse->assertSee('+ Tambah Tiket');
+
+        $pesertaResponse = $this->actingAs($this->peserta)->get('/dashboard');
+        $pesertaResponse->assertStatus(200);
+        $pesertaResponse->assertSee('EventApp');
+        $pesertaResponse->assertSee('PESERTA WORKSHOP');
+        $pesertaResponse->assertDontSee('+ Tambah Event');
+        $pesertaResponse->assertDontSee('+ Tambah Tiket');
+    }
+
+    /**
+     * Rule 13 (Ticket CRUD UI & RBAC): Admin melihat form & tombol CRUD tiket; Peserta melihat katalog & Pesan Tiket.
+     */
+    public function test_tickets_page_renders_role_specific_crud_controls(): void
+    {
+        $adminResponse = $this->actingAs($this->admin)->get('/tickets');
+        $adminResponse->assertStatus(200);
+        $adminResponse->assertSee('Tambah Kategori Tiket Baru');
+        $adminResponse->assertSee('Daftar Kategori Tiket');
+
+        $pesertaResponse = $this->actingAs($this->peserta)->get('/tickets');
+        $pesertaResponse->assertStatus(200);
+        $pesertaResponse->assertSee('Katalog Tiket Workshop Tersedia');
+        $pesertaResponse->assertSee('Pesan Tiket');
+        $pesertaResponse->assertDontSee('Tambah Kategori Tiket Baru');
+    }
 }

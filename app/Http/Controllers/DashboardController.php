@@ -6,13 +6,14 @@ use App\Models\Event;
 use App\Models\Peserta;
 use App\Models\Speaker;
 use App\Models\Ticket;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $user = Auth::user();
+
         $stats = [
             'events'   => Event::count(),
             'speakers' => Speaker::count(),
@@ -20,21 +21,40 @@ class DashboardController extends Controller
             'peserta'  => Peserta::count(),
         ];
 
-        $user = Auth::user();
+        $events = Event::latest()->get();
+        $featuredEvents = $events->take(2);
+        $tickets = Ticket::withCount('pesertas')->orderBy('harga')->take(3)->get();
+        $speakers = Speaker::latest()->take(2)->get();
 
-        // Riwayat tiket / pendaftaran milik peserta sendiri jika role = peserta
-        $myRegistrations = [];
-        if ($user && $user->isPeserta()) {
-            $myRegistrations = Peserta::with('ticket')
-                ->where(function ($query) use ($user) {
-                    $query->where('user_id', $user->id)
-                          ->orWhere('email', $user->email);
-                })
-                ->latest()
-                ->take(3)
-                ->get();
-        }
+        $paymentStats = [
+            'lunas'    => Peserta::where('status_pembayaran', 'Lunas')->count(),
+            'menunggu' => Peserta::where('status_pembayaran', 'Menunggu')->count(),
+            'batal'    => Peserta::where('status_pembayaran', 'Batal')->count(),
+        ];
 
-        return view('dashboard', compact('stats', 'user', 'myRegistrations'));
+        // Data kalender berdasarkan tanggal_mulai event di database
+        $calendarEvents = $events->filter(fn ($e) => $e->tanggal_mulai !== null)
+            ->map(function ($e, $idx) {
+                $colors = ['bg-primary', 'bg-accent-orange', 'bg-accent-blue', 'bg-accent-mint'];
+                return [
+                    'year'  => (int) $e->tanggal_mulai->format('Y'),
+                    'month' => (int) $e->tanggal_mulai->format('n'),
+                    'day'   => (int) $e->tanggal_mulai->format('j'),
+                    'label' => $e->judul_event,
+                    'tag'   => $e->durasi_sesi,
+                    'color' => $colors[$idx % count($colors)],
+                    'url'   => route('events.index'),
+                ];
+            })->values();
+
+        return view('dashboard', compact(
+            'stats',
+            'user',
+            'featuredEvents',
+            'tickets',
+            'speakers',
+            'paymentStats',
+            'calendarEvents'
+        ));
     }
 }
