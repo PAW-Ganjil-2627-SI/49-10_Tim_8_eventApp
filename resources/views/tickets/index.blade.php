@@ -46,7 +46,6 @@
   <section id="admin-create-ticket-panel" aria-labelledby="create-ticket-heading" class="bg-surface/85 backdrop-blur-md rounded-outer p-xl shadow-[0_10px_30px_-10px_rgba(17,19,34,0.05)] border border-surface">
     <div class="flex items-center justify-between gap-base mb-lg flex-wrap">
       <div>
-        <span class="font-headline text-label-sm px-sm py-xs rounded-full bg-primary-soft text-primary inline-block mb-xs">Modul C • Khusus Admin</span>
         <h2 id="create-ticket-heading" class="font-headline text-headline-md text-ink-primary">Tambah Kategori Tiket Baru</h2>
       </div>
       <span class="font-body text-label-md text-ink-secondary">Poster maks. 2 MB (JPEG, PNG, WEBP)</span>
@@ -155,8 +154,8 @@
                 class="hover:bg-canvas-bg/60 transition-colors">
               <td class="py-base pr-base">
                 @if($ticket->gambar)
-                  <a href="{{ asset('storage/' . $ticket->gambar) }}" target="_blank" title="Lihat poster ukuran penuh" class="block w-12 h-12 rounded-control overflow-hidden border border-border-subtle shrink-0">
-                    <img src="{{ asset('storage/' . $ticket->gambar) }}" alt="Poster {{ $ticket->tipe_tiket }}" class="w-full h-full object-cover">
+                  <a href="{{ route('tickets.poster', $ticket) }}" target="_blank" title="Lihat poster ukuran penuh" class="block w-12 h-12 rounded-control overflow-hidden border border-border-subtle shrink-0">
+                    <img src="{{ route('tickets.poster', $ticket) }}" alt="Poster {{ $ticket->tipe_tiket }}" class="w-full h-full object-cover">
                   </a>
                 @else
                   <div class="w-12 h-12 rounded-control flex items-center justify-center shrink-0" style="background:{{ $badgeBg }}">
@@ -197,7 +196,7 @@
                     data-harga="Rp {{ number_format($ticket->harga, 0, ',', '.') }}"
                     data-kuota="{{ $ticket->kuota }} Kursi ({{ $sold }} terjual, {{ $sisa }} sisa)"
                     data-benefit="{{ $benefitFlat }}"
-                    data-poster="{{ $ticket->gambar ? asset('storage/' . $ticket->gambar) : '' }}"
+                    data-poster="{{ $ticket->gambar ? route('tickets.poster', $ticket) : '' }}"
                     data-show-url="{{ route('tickets.show', $ticket) }}"
                     data-order-url="{{ route('peserta.create', ['id_tiket' => $ticket->id]) }}"
                     class="min-h-[36px] px-sm py-xs rounded-button bg-canvas-bg text-ink-primary font-body text-label-md hover:bg-primary-soft hover:text-primary transition-colors">

@@ -70,6 +70,20 @@ class TicketController extends Controller
     }
 
     /**
+     * Serve ticket poster image safely even if storage symlink is missing.
+     */
+    public function poster(Ticket $ticket)
+    {
+        $this->authorize('view', $ticket);
+
+        if (! $ticket->gambar || ! Storage::disk('public')->exists($ticket->gambar)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($ticket->gambar);
+    }
+
+    /**
      * Show the form for editing the specified resource.
      */
     public function edit(Ticket $ticket)

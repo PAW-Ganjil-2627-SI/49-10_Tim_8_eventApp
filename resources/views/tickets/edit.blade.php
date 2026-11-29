@@ -8,7 +8,6 @@
   <section class="bg-surface rounded-outer p-xl shadow-[0_10px_30px_-10px_rgba(17,19,34,0.05)] border border-border-subtle">
     <div class="flex items-center justify-between gap-base mb-lg flex-wrap">
       <div>
-        <span class="font-headline text-label-sm px-sm py-xs rounded-full bg-primary-soft text-primary inline-block mb-xs">Modul C • Khusus Admin</span>
         <h2 class="font-headline text-headline-md text-ink-primary">Edit Data Tiket: {{ $ticket->tipe_tiket }}</h2>
       </div>
       <a href="{{ route('tickets.index') }}" class="min-h-[40px] inline-flex items-center px-md py-xs rounded-button border border-border-subtle text-ink-secondary font-body text-label-md hover:bg-canvas-bg">
@@ -51,7 +50,7 @@
         <label for="gambar" class="block font-body text-label-md text-ink-primary mb-xs">Poster / Foto Tiket (Opsional)</label>
         @if ($ticket->gambar)
           <div class="mb-sm">
-            <img src="{{ asset('storage/' . $ticket->gambar) }}" alt="Foto Tiket {{ $ticket->tipe_tiket }}" class="w-40 h-24 object-cover rounded-control border border-border-subtle">
+            <img src="{{ route('tickets.poster', $ticket) }}" alt="Foto Tiket {{ $ticket->tipe_tiket }}" class="w-40 h-24 object-cover rounded-control border border-border-subtle">
           </div>
         @endif
         <input id="gambar" name="gambar" type="file" accept="image/*" class="w-full h-11 px-sm py-2 rounded-control bg-canvas-bg border border-border-subtle font-body text-label-md text-ink-secondary file:mr-sm file:py-xs file:px-sm file:rounded-button file:border-0 file:bg-primary-soft file:text-primary file:font-headline file:text-label-sm cursor-pointer">

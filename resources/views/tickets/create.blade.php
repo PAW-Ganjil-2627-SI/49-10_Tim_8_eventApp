@@ -8,7 +8,6 @@
   <section class="bg-surface rounded-outer p-xl shadow-[0_10px_30px_-10px_rgba(17,19,34,0.05)] border border-border-subtle">
     <div class="flex items-center justify-between gap-base mb-lg flex-wrap">
       <div>
-        <span class="font-headline text-label-sm px-sm py-xs rounded-full bg-primary-soft text-primary inline-block mb-xs">Modul C • Khusus Admin</span>
         <h2 class="font-headline text-headline-md text-ink-primary">Form Tambah Data Tiket</h2>
       </div>
       <a href="{{ route('tickets.index') }}" class="min-h-[40px] inline-flex items-center px-md py-xs rounded-button border border-border-subtle text-ink-secondary font-body text-label-md hover:bg-canvas-bg">

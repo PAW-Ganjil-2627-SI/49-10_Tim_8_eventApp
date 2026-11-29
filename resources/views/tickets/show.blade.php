@@ -18,7 +18,7 @@
 
     @if ($ticket->gambar)
       <div class="mb-lg rounded-inner overflow-hidden border border-border-subtle">
-        <img src="{{ asset('storage/' . $ticket->gambar) }}" alt="{{ $ticket->tipe_tiket }}" class="w-full max-h-64 object-cover">
+        <img src="{{ route('tickets.poster', $ticket) }}" alt="{{ $ticket->tipe_tiket }}" class="w-full max-h-64 object-cover">
       </div>
     @endif
 

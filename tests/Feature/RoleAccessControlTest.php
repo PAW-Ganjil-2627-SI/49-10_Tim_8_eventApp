@@ -301,4 +301,26 @@ class RoleAccessControlTest extends TestCase
         $pesertaResponse->assertSee('Pesan Tiket');
         $pesertaResponse->assertDontSee('Tambah Kategori Tiket Baru');
     }
+
+    /**
+     * Rule 14 (Profil Akun): User bisa update profil tanpa bisa mengubah role sendiri.
+     */
+    public function test_user_can_update_profile_without_role_escalation(): void
+    {
+        $response = $this->actingAs($this->peserta)->put('/profil', [
+            'nama'  => 'Peserta Updated',
+            'email' => $this->peserta->email,
+            'nim'   => '',
+            'prodi' => 'S1 Sistem Informasi',
+            'role'  => 'admin', // Percobaan privilege escalation harus diabaikan
+        ]);
+
+        $response->assertRedirect(route('profil'));
+        $this->assertDatabaseHas('users', [
+            'id'    => $this->peserta->id,
+            'nama'  => 'Peserta Updated',
+            'role'  => 'peserta',
+            'prodi' => 'S1 Sistem Informasi',
+        ]);
+    }
 }
