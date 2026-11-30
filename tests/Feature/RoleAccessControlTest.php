@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Models\Peserta;
 use App\Models\Ticket;
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class RoleAccessControlTest extends TestCase
 {
+    use DatabaseTransactions;
+
     protected User $admin;
     protected User $peserta;
     protected User $inactiveUser;
@@ -19,55 +22,46 @@ class RoleAccessControlTest extends TestCase
     {
         parent::setUp();
 
-        // Siapkan data user uji coba (2 role: admin & peserta)
-        $this->admin = User::firstOrCreate(
-            ['email' => 'admin_test@event.test'],
-            [
-                'nama' => 'Admin Test',
-                'nim' => '999001',
-                'prodi' => 'S1 SI',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'is_active' => true,
-            ]
-        );
+        $this->admin = User::create([
+            'nama' => 'Admin Rbac Tx',
+            'nim' => null,
+            'prodi' => 'S1 SI',
+            'email' => 'admin_rbac_tx@event.test',
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
 
-        $this->peserta = User::firstOrCreate(
-            ['email' => 'peserta_test@event.test'],
-            [
-                'nama' => 'Peserta Test',
-                'nim' => '999003',
-                'prodi' => 'S1 TI',
-                'password' => Hash::make('password123'),
-                'role' => 'peserta',
-                'is_active' => true,
-            ]
-        );
+        $this->peserta = User::create([
+            'nama' => 'Peserta Rbac Tx',
+            'nim' => null,
+            'prodi' => 'S1 TI',
+            'email' => 'peserta_rbac_tx@event.test',
+            'password' => Hash::make('password123'),
+            'role' => 'peserta',
+            'is_active' => true,
+        ]);
 
-        $this->inactiveUser = User::firstOrCreate(
-            ['email' => 'inactive_test@event.test'],
-            [
-                'nama' => 'Inactive Test',
-                'nim' => '999004',
-                'prodi' => 'S1 SI',
-                'password' => Hash::make('password123'),
-                'role' => 'peserta',
-                'is_active' => false,
-            ]
-        );
+        $this->inactiveUser = User::create([
+            'nama' => 'Inactive Rbac Tx',
+            'nim' => null,
+            'prodi' => 'S1 SI',
+            'email' => 'inactive_rbac_tx@event.test',
+            'password' => Hash::make('password123'),
+            'role' => 'peserta',
+            'is_active' => false,
+        ]);
 
-        $this->ticket = Ticket::firstOrCreate(
-            ['tipe_tiket' => 'VIP Testing'],
-            [
-                'harga' => 150000,
-                'kuota' => 20,
-                'benefit' => 'Akses Eksklusif Testing',
-            ]
-        );
+        $this->ticket = Ticket::create([
+            'tipe_tiket' => 'VIP Rbac Tx',
+            'harga' => 150000,
+            'kuota' => 20,
+            'benefit' => 'Akses Eksklusif Testing',
+        ]);
     }
 
     /**
-     * Rule 1 (Guest): Pengguna belum login dialihkan ke halaman login (302).
+     * Rule 1 (Guest): Pengguna belum login yang membuka dashboard dialihkan ke halaman login (302).
      */
     public function test_guest_cannot_access_dashboard_and_redirects_to_login(): void
     {
@@ -86,24 +80,22 @@ class RoleAccessControlTest extends TestCase
     }
 
     /**
-     * Rule 2b (Register): Pengguna baru dapat registrasi akun tanpa field NIM dan Prodi.
+     * Rule 2b (Register): Peserta baru dapat registrasi akun tanpa NIM & Prodi dan diarahkan ke Landing Page.
      */
-    public function test_user_can_register_without_nim_and_prodi(): void
+    public function test_user_can_register_without_nim_and_prodi_and_redirects_to_landing(): void
     {
-        User::where('email', 'userbaru@event.test')->delete();
-
         $response = $this->post('/register', [
-            'nama' => 'User Baru',
-            'email' => 'userbaru@event.test',
+            'nama' => 'User Baru Tx',
+            'email' => 'userbaru_tx@event.test',
             'role' => 'peserta',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('landing'));
         $this->assertDatabaseHas('users', [
-            'email' => 'userbaru@event.test',
-            'nama' => 'User Baru',
+            'email' => 'userbaru_tx@event.test',
+            'nama' => 'User Baru Tx',
             'nim' => null,
             'prodi' => null,
             'role' => 'peserta',
@@ -125,123 +117,107 @@ class RoleAccessControlTest extends TestCase
     }
 
     /**
-     * Rule 4 (Auth): Pengguna aktif berhasil login dan diarahkan ke dashboard (302).
+     * Rule 4 (Auth Role Redirect): Admin login diarahkan ke dashboard, Peserta login diarahkan ke landing page.
      */
-    public function test_active_user_can_login_and_redirects_to_dashboard(): void
+    public function test_active_users_redirect_according_to_role_on_login(): void
     {
-        $response = $this->post('/login', [
+        $pesertaLogin = $this->post('/login', [
             'email' => $this->peserta->email,
             'password' => 'password123',
         ]);
-
-        $response->assertRedirect(route('dashboard'));
+        $pesertaLogin->assertRedirect(route('landing'));
         $this->assertAuthenticatedAs($this->peserta);
+
+        $this->post('/logout');
+
+        $adminLogin = $this->post('/login', [
+            'email' => $this->admin->email,
+            'password' => 'password123',
+        ]);
+        $adminLogin->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($this->admin);
     }
 
     /**
-     * Rule 5 (RBAC Read): Peserta diizinkan melihat katalog tiket (200).
+     * Rule 5 (Admin-Only Dashboard & CRUD Modules): Peserta yang mengakses halaman Admin dialihkan ke Landing Page dengan pesan peringatan.
      */
-    public function test_peserta_can_view_tickets_index(): void
+    public function test_peserta_cannot_access_admin_dashboard_or_crud_modules_and_redirects_to_landing(): void
     {
-        $response = $this->actingAs($this->peserta)->get('/tickets');
-        $response->assertStatus(200);
-    }
+        foreach (['/dashboard', '/events', '/speakers', '/tickets', '/tickets/create', '/peserta'] as $adminRoute) {
+            $response = $this->actingAs($this->peserta)->get($adminRoute);
+            $response->assertStatus(302);
+            $response->assertRedirect(route('landing'));
+            $response->assertSessionHas('warning');
+        }
 
-    /**
-     * Rule 6 (RBAC Create Deny): Peserta DITOLAK saat membuka form tambah tiket (403 Forbidden).
-     */
-    public function test_peserta_cannot_access_create_ticket_page_returns_403(): void
-    {
-        $response = $this->actingAs($this->peserta)->get('/tickets/create');
-        $response->assertStatus(403);
-    }
-
-    /**
-     * Rule 7 (RBAC Store Deny): Peserta DITOLAK saat mencoba menyimpan tiket baru via POST (403 Forbidden).
-     */
-    public function test_peserta_cannot_store_ticket_returns_403(): void
-    {
-        $response = $this->actingAs($this->peserta)->post('/tickets', [
+        $storeDenied = $this->actingAs($this->peserta)->post('/tickets', [
             'tipe_tiket' => 'Hacker Pass',
             'harga' => 1000,
             'kuota' => 10,
             'benefit' => 'Illegal benefit',
         ]);
+        $storeDenied->assertRedirect(route('landing'));
+        $storeDenied->assertSessionHas('warning');
 
-        $response->assertStatus(403);
+        $deleteDenied = $this->actingAs($this->peserta)->delete('/tickets/' . $this->ticket->id);
+        $deleteDenied->assertRedirect(route('landing'));
+        $deleteDenied->assertSessionHas('warning');
+
+        $jsonDenied = $this->actingAs($this->peserta)->getJson('/dashboard');
+        $jsonDenied->assertStatus(403);
     }
 
     /**
-     * Rule 8 (RBAC Delete Deny): Peserta DITOLAK saat mencoba menghapus tiket (403 Forbidden).
+     * Rule 6 (Admin CRUD Allow): Admin diizinkan mengakses dashboard dan mengelola tiket.
      */
-    public function test_peserta_cannot_delete_ticket_returns_403(): void
+    public function test_admin_can_access_dashboard_and_manage_tickets(): void
     {
-        $response = $this->actingAs($this->peserta)->delete('/tickets/' . $this->ticket->id);
-        $response->assertStatus(403);
-    }
+        $dash = $this->actingAs($this->admin)->get('/dashboard');
+        $dash->assertStatus(200);
+        $dash->assertSee('ADMINISTRATOR');
+        $dash->assertSee('+ Tambah Event');
 
-    /**
-     * Rule 9 (RBAC Create Allow): Admin DISETUJUI menambah tiket baru (302).
-     */
-    public function test_admin_can_store_ticket(): void
-    {
-        $response = $this->actingAs($this->admin)->post('/tickets', [
-            'tipe_tiket' => 'Regular Admin Test',
+        $ticketsIndex = $this->actingAs($this->admin)->get('/tickets');
+        $ticketsIndex->assertStatus(200);
+        $ticketsIndex->assertSee('Tambah Kategori Tiket Baru');
+
+        $storeResponse = $this->actingAs($this->admin)->post('/tickets', [
+            'tipe_tiket' => 'Regular Admin Tx',
             'harga' => 90000,
             'kuota' => 25,
             'benefit' => 'Benefit Resmi Admin',
         ]);
+        $storeResponse->assertRedirect(route('tickets.index'));
+        $this->assertDatabaseHas('tickets', ['tipe_tiket' => 'Regular Admin Tx']);
 
-        $response->assertStatus(302);
-        $response->assertRedirect(route('tickets.index'));
-        $this->assertDatabaseHas('tickets', ['tipe_tiket' => 'Regular Admin Test']);
-
-        // Bersihkan data uji agar tidak menumpuk
-        Ticket::where('tipe_tiket', 'Regular Admin Test')->delete();
+        $created = Ticket::where('tipe_tiket', 'Regular Admin Tx')->firstOrFail();
+        $deleteResponse = $this->actingAs($this->admin)->delete('/tickets/' . $created->id);
+        $deleteResponse->assertRedirect(route('tickets.index'));
+        $this->assertDatabaseMissing('tickets', ['id' => $created->id]);
     }
 
     /**
-     * Rule 10 (RBAC Delete Allow): Admin DISETUJUI menghapus tiket (302).
+     * Rule 7 (ABAC Ownership Check pada Portal Peserta): Peserta hanya boleh mengakses & mengubah pendaftaran tiketnya sendiri (Anti-IDOR 403).
      */
-    public function test_admin_can_delete_ticket(): void
-    {
-        $ticketToDelete = Ticket::create([
-            'tipe_tiket' => 'Ticket To Delete',
-            'harga' => 50000,
-            'kuota' => 5,
-            'benefit' => 'Test',
-        ]);
-
-        $response = $this->actingAs($this->admin)->delete('/tickets/' . $ticketToDelete->id);
-        $response->assertStatus(302);
-        $this->assertDatabaseMissing('tickets', ['id' => $ticketToDelete->id]);
-    }
-
-    /**
-     * Rule 11 (ABAC Ownership Check): Peserta hanya boleh melihat datanya sendiri, ditolak jika akses milik orang lain.
-     */
-    public function test_peserta_cannot_view_or_edit_other_peserta_submission(): void
+    public function test_peserta_cannot_view_or_edit_other_peserta_submission_on_portal(): void
     {
         $pesertaA = Peserta::create([
-            'user_id' => $this->peserta->id,
-            'id_tiket' => $this->ticket->id,
-            'nama_lengkap' => 'Peserta A (Budi)',
-            'email' => $this->peserta->email,
-            'no_hp' => '0812345678',
-            'institusi' => 'Telkom University',
+            'user_id'           => $this->peserta->id,
+            'id_tiket'          => $this->ticket->id,
+            'nama_lengkap'      => 'Peserta A (Budi)',
+            'email'             => $this->peserta->email,
+            'no_hp'             => '0812345678',
+            'institusi'         => 'Telkom University',
+            'status_pembayaran' => 'Menunggu',
         ]);
 
-        $userOther = User::firstOrCreate(
-            ['email' => 'other_user@event.test'],
-            [
-                'nama' => 'Other User',
-                'nim' => '999888',
-                'prodi' => 'S1 SI',
-                'password' => Hash::make('password123'),
-                'role' => 'peserta',
-                'is_active' => true,
-            ]
-        );
+        $userOther = User::create([
+            'nama' => 'Other User Tx',
+            'email' => 'other_rbac_tx@event.test',
+            'password' => Hash::make('password123'),
+            'role' => 'peserta',
+            'is_active' => true,
+        ]);
 
         $pesertaB = Peserta::create([
             'user_id' => $userOther->id,
@@ -252,58 +228,52 @@ class RoleAccessControlTest extends TestCase
             'institusi' => 'ITB',
         ]);
 
-        // Peserta A mencoba mengakses edit data Peserta B -> DITOLAK 403 Forbidden (Anti-IDOR)
-        $response = $this->actingAs($this->peserta)->get('/peserta/' . $pesertaB->id . '/edit');
-        $response->assertStatus(403);
+        // Peserta A mencoba edit data milik Peserta B -> DITOLAK 403 Forbidden
+        $this->actingAs($this->peserta)->get('/tiket-saya/' . $pesertaB->id . '/edit')->assertStatus(403);
+        $this->actingAs($this->peserta)->put('/tiket-saya/' . $pesertaB->id, [
+            'nama_lengkap' => 'Dibajak',
+            'email' => 'hack@event.test',
+            'no_hp' => '08111',
+            'institusi' => 'Hacker',
+        ])->assertStatus(403);
 
-        // Peserta A mengakses datanya sendiri -> DIIZINKAN 200 OK
-        $responseSelf = $this->actingAs($this->peserta)->get('/peserta/' . $pesertaA->id . '/edit');
-        $responseSelf->assertStatus(200);
+        // Peserta A mengakses & edit datanya sendiri -> DIIZINKAN & status_pembayaran tidak berubah
+        $this->actingAs($this->peserta)->get('/tiket-saya/' . $pesertaA->id . '/edit')->assertStatus(200);
+        $this->actingAs($this->peserta)->put('/tiket-saya/' . $pesertaA->id, [
+            'nama_lengkap'      => 'Peserta A Updated',
+            'email'             => $this->peserta->email,
+            'no_hp'             => '0812345679',
+            'institusi'         => 'Telkom University',
+            'status_pembayaran' => 'Lunas',
+        ])->assertRedirect(route('tiket-saya.index'));
 
-        // Bersihkan data uji
-        $pesertaA->delete();
-        $pesertaB->delete();
+        $this->assertDatabaseHas('peserta', [
+            'id'                => $pesertaA->id,
+            'nama_lengkap'      => 'Peserta A Updated',
+            'status_pembayaran' => 'Menunggu',
+        ]);
     }
 
     /**
-     * Rule 12 (Dashboard UI & RBAC): Admin melihat tombol tambah modul, Peserta tidak melihat tombol admin.
+     * Rule 7b (Profil View Split): Peserta memakai portal profil bertema Landing Page tanpa sidebar Admin; Admin memakai view profil Admin.
      */
-    public function test_dashboard_renders_role_specific_controls(): void
+    public function test_profil_renders_separate_views_for_admin_and_peserta(): void
     {
-        $adminResponse = $this->actingAs($this->admin)->get('/dashboard');
-        $adminResponse->assertStatus(200);
-        $adminResponse->assertSee('EventApp');
-        $adminResponse->assertSee('ADMINISTRATOR');
-        $adminResponse->assertSee('+ Tambah Event');
-        $adminResponse->assertSee('+ Tambah Tiket');
+        $pesertaProfil = $this->actingAs($this->peserta)->get('/profil');
+        $pesertaProfil->assertStatus(200);
+        $pesertaProfil->assertViewIs('peserta.profil');
+        $pesertaProfil->assertSee('PESERTA WORKSHOP');
+        $pesertaProfil->assertDontSee('Master Event');
 
-        $pesertaResponse = $this->actingAs($this->peserta)->get('/dashboard');
-        $pesertaResponse->assertStatus(200);
-        $pesertaResponse->assertSee('EventApp');
-        $pesertaResponse->assertSee('PESERTA WORKSHOP');
-        $pesertaResponse->assertDontSee('+ Tambah Event');
-        $pesertaResponse->assertDontSee('+ Tambah Tiket');
+        $adminProfil = $this->actingAs($this->admin)->get('/profil');
+        $adminProfil->assertStatus(200);
+        $adminProfil->assertViewIs('profil');
+        $adminProfil->assertSee('ADMINISTRATOR');
+        $adminProfil->assertSee('Master Event');
     }
 
     /**
-     * Rule 13 (Ticket CRUD UI & RBAC): Admin melihat form & tombol CRUD tiket; Peserta melihat katalog & Pesan Tiket.
-     */
-    public function test_tickets_page_renders_role_specific_crud_controls(): void
-    {
-        $adminResponse = $this->actingAs($this->admin)->get('/tickets');
-        $adminResponse->assertStatus(200);
-        $adminResponse->assertSee('Tambah Kategori Tiket Baru');
-        $adminResponse->assertSee('Daftar Kategori Tiket');
-
-        $pesertaResponse = $this->actingAs($this->peserta)->get('/tickets');
-        $pesertaResponse->assertStatus(200);
-        $pesertaResponse->assertSee('Katalog Tiket Workshop Tersedia');
-        $pesertaResponse->assertSee('Pesan Tiket');
-        $pesertaResponse->assertDontSee('Tambah Kategori Tiket Baru');
-    }
-
-    /**
-     * Rule 14 (Profil Akun): User bisa update profil tanpa bisa mengubah role sendiri.
+     * Rule 8 (Profil Akun): Update profil mengabaikan role escalation.
      */
     public function test_user_can_update_profile_without_role_escalation(): void
     {
@@ -312,7 +282,7 @@ class RoleAccessControlTest extends TestCase
             'email' => $this->peserta->email,
             'nim'   => '',
             'prodi' => 'S1 Sistem Informasi',
-            'role'  => 'admin', // Percobaan privilege escalation harus diabaikan
+            'role'  => 'admin',
         ]);
 
         $response->assertRedirect(route('profil'));
@@ -322,5 +292,70 @@ class RoleAccessControlTest extends TestCase
             'role'  => 'peserta',
             'prodi' => 'S1 Sistem Informasi',
         ]);
+    }
+
+    /**
+     * Rule 9 (Intended URL & RedirectIfAuthenticated): Stale admin intended URL discarded for peserta; authenticated /login never hits 404 /home.
+     */
+    public function test_role_mismatched_intended_url_and_authenticated_guest_routes_redirect_safely(): void
+    {
+        // Guest visits /dashboard -> intended=/dashboard, then logs in as peserta -> lands on '/' without warning bounce
+        $this->get('/dashboard')->assertRedirect('/login');
+        $pesertaLogin = $this->post('/login', [
+            'email' => $this->peserta->email,
+            'password' => 'password123',
+        ]);
+        $pesertaLogin->assertRedirect(route('landing'));
+        $pesertaLogin->assertSessionMissing('warning');
+
+        // Authenticated peserta visiting /login & /register redirects to '/' (not 404 /home)
+        $this->actingAs($this->peserta)->get('/login')->assertRedirect(route('landing'));
+        $this->actingAs($this->peserta)->get('/register')->assertRedirect(route('landing'));
+
+        $this->post('/logout');
+
+        // Guest visits /checkout -> intended=/checkout, then logs in as admin -> lands on '/dashboard'
+        $this->get(route('checkout.create'))->assertRedirect('/login');
+        $adminLogin = $this->post('/login', [
+            'email' => $this->admin->email,
+            'password' => 'password123',
+        ]);
+        $adminLogin->assertRedirect(route('dashboard'));
+        $this->actingAs($this->admin)->get('/login')->assertRedirect(route('dashboard'));
+    }
+
+    /**
+     * Rule 10 (Strict Anti-IDOR & 403 UI): User lain tidak bisa mengakses tiket yang user_id-nya dimiliki Peserta A meski email sama, dan halaman 403 peserta tidak mengarah ke Dashboard.
+     */
+    public function test_email_fallback_does_not_leak_owned_peserta_and_403_page_is_role_safe(): void
+    {
+        $userOther = User::create([
+            'nama' => 'Other User Strict',
+            'email' => 'other_strict@event.test',
+            'password' => Hash::make('password123'),
+            'role' => 'peserta',
+            'is_active' => true,
+        ]);
+
+        // Dimiliki oleh $this->peserta, walau kolom email diisi email milik $userOther
+        $ownedByPesertaA = Peserta::create([
+            'user_id'           => $this->peserta->id,
+            'id_tiket'          => $this->ticket->id,
+            'nama_lengkap'      => 'Owned By A',
+            'email'             => $userOther->email,
+            'no_hp'             => '0811223344',
+            'institusi'         => 'Telkom University',
+            'status_pembayaran' => 'Menunggu',
+        ]);
+
+        // $userOther TIDAK boleh melihat di /tiket-saya maupun mengedit milik $this->peserta
+        $tiketSayaOther = $this->actingAs($userOther)->get(route('tiket-saya.index'));
+        $tiketSayaOther->assertStatus(200);
+        $tiketSayaOther->assertDontSee('Owned By A');
+
+        $forbiddenRes = $this->actingAs($userOther)->get('/tiket-saya/' . $ownedByPesertaA->id . '/edit');
+        $forbiddenRes->assertStatus(403);
+        $forbiddenRes->assertSee('Tiket Saya');
+        $forbiddenRes->assertDontSee('Kembali ke Dashboard');
     }
 }

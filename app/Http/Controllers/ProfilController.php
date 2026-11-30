@@ -13,7 +13,9 @@ class ProfilController extends Controller
     public function index()
     {
         $user = Auth::user() ?? User::first();
-        return view('profil', compact('user'));
+        $view = $user && $user->isAdmin() ? 'profil' : 'peserta.profil';
+
+        return view($view, compact('user'));
     }
 
     public function update(Request $request)

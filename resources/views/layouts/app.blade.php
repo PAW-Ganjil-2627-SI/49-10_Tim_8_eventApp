@@ -15,29 +15,34 @@
             <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
                 
                 <!-- Brand Title -->
-                <a href="{{ route('dashboard') }}" class="font-bold text-gray-800 text-base flex items-center gap-2">
+                <a href="{{ Auth::check() && Auth::user()->isAdmin() ? route('dashboard') : route('landing') }}" class="font-bold text-gray-800 text-base flex items-center gap-2">
                     <span class="w-2.5 h-2.5 bg-blue-600 rounded-full inline-block"></span>
-                    Sistem Event &amp; Workshop
+                    EventApp
                 </a>
 
                 <!-- Navigation Links & User Menu -->
                 <div class="flex items-center space-x-5 text-sm font-medium">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
-                            Dashboard
-                        </a>
-                        <a href="{{ route('events.index') }}" class="{{ request()->routeIs('events*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
-                            Event
-                        </a>
-                        <a href="{{ route('speakers.index') }}" class="{{ request()->routeIs('speakers*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
-                            Pembicara
-                        </a>
-                        <a href="{{ route('tickets.index') }}" class="{{ request()->routeIs('tickets*') || request()->is('ticket*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
-                            Tiket
-                        </a>
-                        <a href="{{ route('peserta.index') }}" class="{{ request()->routeIs('peserta*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
-                            Peserta
-                        </a>
+                        @if (Auth::user()->isAdmin())
+                            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
+                                Dashboard
+                            </a>
+                            <a href="{{ route('events.index') }}" class="{{ request()->routeIs('events*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
+                                Event
+                            </a>
+                            <a href="{{ route('speakers.index') }}" class="{{ request()->routeIs('speakers*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
+                                Pembicara
+                            </a>
+                            <a href="{{ route('tickets.index') }}" class="{{ request()->routeIs('tickets*') || request()->is('ticket*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
+                                Tiket
+                            </a>
+                            <a href="{{ route('peserta.index') }}" class="{{ request()->routeIs('peserta*') ? 'text-blue-600 font-semibold border-b-2 border-blue-600 pb-0.5' : 'text-gray-600 hover:text-blue-600' }}">
+                                Peserta
+                            </a>
+                        @else
+                            <a href="{{ route('landing') }}" class="text-gray-600 hover:text-blue-600">Beranda</a>
+                            <a href="{{ route('tiket-saya.index') }}" class="text-gray-600 hover:text-blue-600">Tiket Saya</a>
+                        @endif
 
                         <!-- User Info & Logout -->
                         <div class="flex items-center pl-4 border-l border-gray-200 space-x-3">

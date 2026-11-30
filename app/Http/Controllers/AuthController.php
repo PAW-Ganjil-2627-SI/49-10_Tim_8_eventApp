@@ -27,7 +27,6 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        // Cek apakah akun ada dan statusnya aktif
         $user = User::where('email', $credentials['email'])->first();
         if ($user && ! $user->is_active) {
             return back()->withErrors([
@@ -37,8 +36,9 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $target = $this->resolveIntendedRedirect($request, Auth::user());
 
-            return redirect()->intended(route('dashboard'))
+            return redirect($target)
                 ->with('success', 'Login berhasil! Selamat datang, ' . Auth::user()->nama . ' (' . ucfirst(Auth::user()->role) . ').');
         }
 
@@ -77,8 +77,9 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $target = $this->resolveIntendedRedirect($request, $user);
 
-        return redirect()->route('dashboard')
+        return redirect($target)
             ->with('success', 'Registrasi berhasil! Akun Anda aktif sebagai ' . ucfirst($user->role) . '.');
     }
 
@@ -91,7 +92,35 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
-            ->with('success', 'Anda telah berhasil logout dari sistem.');
+        return redirect()->route('landing')
+            ->with('success', 'Anda telah berhasil keluar dari sistem.');
+    }
+
+    /**
+     * Pastikan URL intended sesuai peran user agar tidak mental saat login.
+     */
+    private function resolveIntendedRedirect(Request $request, User $user): string
+    {
+        $intended = $request->session()->pull('url.intended');
+        $default = $user->isAdmin() ? route('dashboard') : route('landing');
+
+        if (! $intended) {
+            return $default;
+        }
+
+        $path = '/' . ltrim((string) parse_url($intended, PHP_URL_PATH), '/');
+
+        if ($user->isPeserta()) {
+            $isAdminOnlyPath = preg_match('#^/(dashboard|events|speakers|ticket|peserta)(/|$)#', $path) === 1
+                || (preg_match('#^/tickets(/|$)#', $path) === 1 && preg_match('#^/tickets/\d+/poster$#', $path) !== 1);
+
+            return $isAdminOnlyPath ? $default : $intended;
+        }
+
+        if ($user->isAdmin() && preg_match('#^/(checkout|tiket-saya)(/|$)#', $path) === 1) {
+            return $default;
+        }
+
+        return $intended;
     }
 }

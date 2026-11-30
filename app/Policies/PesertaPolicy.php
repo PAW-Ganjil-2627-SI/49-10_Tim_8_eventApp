@@ -25,7 +25,8 @@ class PesertaPolicy
             return true;
         }
 
-        return $user->id === $peserta->user_id || $user->email === $peserta->email;
+        return $user->id === $peserta->user_id
+            || ($peserta->user_id === null && $user->email === $peserta->email);
     }
 
     /**
@@ -46,7 +47,8 @@ class PesertaPolicy
             return true;
         }
 
-        return $user->id === $peserta->user_id || $user->email === $peserta->email;
+        return $user->id === $peserta->user_id
+            || ($peserta->user_id === null && $user->email === $peserta->email);
     }
 
     /**

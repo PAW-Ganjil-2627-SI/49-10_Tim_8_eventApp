@@ -47,10 +47,14 @@ class PesertaController extends Controller
             'status_pembayaran' => 'nullable|in:Menunggu,Lunas,Batal',
         ]);
 
-        $data = $request->all();
-        if (Auth::check()) {
-            $data['user_id'] = Auth::id();
-        }
+        $data = $request->only([
+            'id_tiket',
+            'nama_lengkap',
+            'email',
+            'no_hp',
+            'institusi',
+            'status_pembayaran',
+        ]);
 
         Peserta::create($data);
 

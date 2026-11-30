@@ -19,7 +19,14 @@ class EnsureUserHasRole
         $user = $request->user();
 
         if (! $user || ! in_array($user->role, $roles, true)) {
-            abort(403, 'Akses Ditolak: Peran akun Anda (' . ($user->role ?? 'Guest') . ') tidak diizinkan untuk mengakses fitur ini.');
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Akses ditolak: Halaman tersebut khusus untuk Administrator.',
+                ], 403);
+            }
+
+            return redirect()->route('landing')
+                ->with('warning', 'Akses ditolak: Halaman dashboard dan pengelolaan modul khusus untuk Administrator.');
         }
 
         return $next($request);

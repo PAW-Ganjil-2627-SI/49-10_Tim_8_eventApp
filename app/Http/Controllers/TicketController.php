@@ -74,8 +74,6 @@ class TicketController extends Controller
      */
     public function poster(Ticket $ticket)
     {
-        $this->authorize('view', $ticket);
-
         if (! $ticket->gambar || ! Storage::disk('public')->exists($ticket->gambar)) {
             abort(404);
         }

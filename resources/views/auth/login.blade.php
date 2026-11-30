@@ -43,9 +43,14 @@
             </button>
         </form>
 
-        <div class="mt-6 pt-4 border-t border-gray-100 text-center text-xs text-gray-500">
-            Belum memiliki akun? 
-            <a href="{{ route('register') }}" class="text-blue-600 hover:underline font-semibold">Daftar sekarang</a>
+        <div class="mt-6 pt-4 border-t border-gray-100 text-center text-xs text-gray-500 space-y-2">
+            <div>
+                Belum memiliki akun? 
+                <a href="{{ route('register') }}" class="text-blue-600 hover:underline font-semibold">Daftar sekarang</a>
+            </div>
+            <div>
+                <a href="{{ route('landing') }}" class="text-gray-400 hover:text-blue-600 transition">&larr; Kembali ke Beranda</a>
+            </div>
         </div>
     </div>
 </div>

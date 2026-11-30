@@ -26,10 +26,19 @@
         </div>
         @endauth
 
-        <div class="flex justify-center gap-3">
-            <a href="{{ route('dashboard') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-md text-xs shadow transition">
-                &larr; Kembali ke Dashboard
-            </a>
+        <div class="flex justify-center gap-3 flex-wrap">
+            @if (Auth::check() && Auth::user()->isAdmin())
+                <a href="{{ route('dashboard') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-md text-xs shadow transition">
+                    &larr; Kembali ke Dashboard
+                </a>
+            @else
+                <a href="{{ route('tiket-saya.index') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-md text-xs shadow transition">
+                    &larr; Kembali ke Tiket Saya
+                </a>
+                <a href="{{ route('landing') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2 px-4 rounded-md text-xs transition">
+                    Ke Beranda
+                </a>
+            @endif
             <a href="javascript:history.back()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium py-2 px-4 rounded-md text-xs transition">
                 Halaman Sebelumnya
             </a>

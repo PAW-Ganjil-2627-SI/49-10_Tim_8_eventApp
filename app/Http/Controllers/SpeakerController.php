@@ -30,7 +30,7 @@ class SpeakerController extends Controller
             'topik'      => 'required|string|max:200',
             'keahlian'   => 'nullable|string|max:100',
             'institusi'  => 'required|string|max:100',
-            'portofolio' => 'nullable|string|max:255',
+            'portofolio' => 'nullable|url|max:255',
             'no_hp'      => 'required|string|max:20',
         ]);
 
@@ -62,7 +62,7 @@ class SpeakerController extends Controller
             'topik'      => 'required|string|max:200',
             'keahlian'   => 'nullable|string|max:100',
             'institusi'  => 'required|string|max:100',
-            'portofolio' => 'nullable|string|max:255',
+            'portofolio' => 'nullable|url|max:255',
             'no_hp'      => 'required|string|max:20',
         ]);
 
