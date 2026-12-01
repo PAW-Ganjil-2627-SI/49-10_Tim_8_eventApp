@@ -1,102 +1,89 @@
-@extends('layouts.app')
+@extends('layouts.eventapp')
 
-@section('title', 'Edit Data Peserta')
-
-@section('content')
-<div class="max-w-2xl mx-auto my-6">
-    <div class="bg-white p-8 rounded-xl shadow-md border border-gray-100">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-xl font-bold text-gray-800">Edit Data Peserta</h2>
-            <a href="{{ route('peserta.index') }}" class="text-xs text-gray-600 hover:text-blue-600">&larr; Kembali</a>
-        </div>
-
-        <form action="{{ route('peserta.update', $peserta) }}" method="POST" class="space-y-4">
-            @csrf
-            @method('PUT')
-
-            <!-- Pilih Tiket -->
-            <div>
-                <label for="id_tiket" class="block font-semibold text-xs text-gray-700 mb-1">Kategori Tiket Workshop:</label>
-                <select name="id_tiket" id="id_tiket" required class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    @foreach($tickets as $ticket)
-                        <option value="{{ $ticket->id }}" {{ (old('id_tiket', $peserta->id_tiket) == $ticket->id) ? 'selected' : '' }}>
-                            {{ $ticket->tipe_tiket }} - Rp {{ number_format($ticket->harga, 0, ',', '.') }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('id_tiket')
-                    <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <!-- Nama Lengkap -->
-            <div>
-                <label for="nama_lengkap" class="block font-semibold text-xs text-gray-700 mb-1">Nama Lengkap Peserta:</label>
-                <input type="text" name="nama_lengkap" id="nama_lengkap" 
-                       value="{{ old('nama_lengkap', $peserta->nama_lengkap) }}" required
-                       class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                @error('nama_lengkap')
-                    <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <!-- Email Aktif -->
-                <div>
-                    <label for="email" class="block font-semibold text-xs text-gray-700 mb-1">Email Aktif:</label>
-                    <input type="email" name="email" id="email" 
-                           value="{{ old('email', $peserta->email) }}" required
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    @error('email')
-                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- No WhatsApp -->
-                <div>
-                    <label for="no_hp" class="block font-semibold text-xs text-gray-700 mb-1">Nomor WhatsApp / HP:</label>
-                    <input type="text" name="no_hp" id="no_hp" 
-                           value="{{ old('no_hp', $peserta->no_hp) }}" required
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    @error('no_hp')
-                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-            </div>
-
-            <!-- Asal Institusi / Kampus -->
-            <div>
-                <label for="institusi" class="block font-semibold text-xs text-gray-700 mb-1">Asal Instansi / Universitas:</label>
-                <input type="text" name="institusi" id="institusi" 
-                       value="{{ old('institusi', $peserta->institusi) }}" required
-                       class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                @error('institusi')
-                    <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <!-- Status Pembayaran -->
-            <div>
-                <label for="status_pembayaran" class="block font-semibold text-xs text-gray-700 mb-1">Status Pembayaran:</label>
-                <select name="status_pembayaran" id="status_pembayaran" 
-                        {{ (Auth::user()->role ?? '') === 'admin' ? '' : 'disabled' }}
-                        class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <option value="Lunas" {{ old('status_pembayaran', $peserta->status_pembayaran) == 'Lunas' ? 'selected' : '' }}>Lunas</option>
-                    <option value="Menunggu" {{ old('status_pembayaran', $peserta->status_pembayaran) == 'Menunggu' ? 'selected' : '' }}>Menunggu Konfirmasi</option>
-                    <option value="Batal" {{ old('status_pembayaran', $peserta->status_pembayaran) == 'Batal' ? 'selected' : '' }}>Batal</option>
-                </select>
-                @if((Auth::user()->role ?? '') !== 'admin')
-                    <p class="text-[11px] text-gray-400 mt-1">Status pembayaran hanya dapat diubah oleh Admin.</p>
-                @endif
-            </div>
-
-            <div class="pt-4 text-center">
-                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-8 rounded-md shadow text-sm transition">
-                    Perbarui Data Peserta
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
+@section('title', 'EventApp — Edit Peserta')
+@section('page_title', 'Edit Peserta')
+@section('page_title_icon')
+  <i data-lucide="user-pen" class="w-5 h-5 text-primary" aria-hidden="true"></i>
 @endsection
 
+@section('content')
+@php
+  $inputClass = 'w-full min-h-[44px] px-base py-sm rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary placeholder:text-ink-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2';
+  $labelClass = 'block font-headline text-label-md text-ink-primary mb-xs';
+@endphp
+
+<div class="max-w-3xl mx-auto">
+  <section aria-labelledby="edit-heading" class="bg-surface rounded-outer p-xl shadow-[0_10px_30px_-10px_rgba(17,19,34,0.05)]">
+    <div class="flex items-center justify-between gap-base mb-lg flex-wrap">
+      <div>
+        <h2 id="edit-heading" class="font-headline text-headline-md text-ink-primary">Edit Biodata Peserta</h2>
+        <p class="font-body text-label-md text-ink-secondary mt-xs">Perbarui data registrasi atas nama {{ $peserta->nama_lengkap }} (ID #{{ $peserta->id }}).</p>
+      </div>
+      <a href="{{ route('peserta.index') }}" class="min-h-[44px] inline-flex items-center gap-xs px-sm font-body text-label-md text-ink-secondary hover:text-primary transition-colors duration-state-change rounded-button focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Kembali</span>
+      </a>
+    </div>
+
+    <form action="{{ route('peserta.update', $peserta) }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-base">
+      @csrf
+      @method('PUT')
+
+      <div class="md:col-span-2">
+        <label for="id_tiket" class="{{ $labelClass }}">Kategori Tiket &amp; Event *</label>
+        <select name="id_tiket" id="id_tiket" required class="{{ $inputClass }}">
+          @foreach($tickets as $ticket)
+            @php $sisa = max(0, $ticket->kuota - ($ticket->pesertas_count ?? 0)); @endphp
+            <option value="{{ $ticket->id }}" @selected(old('id_tiket', $peserta->id_tiket) == $ticket->id)>
+              {{ $ticket->tipe_tiket }} — Rp {{ number_format($ticket->harga, 0, ',', '.') }} ({{ $sisa }} sisa)
+            </option>
+          @endforeach
+        </select>
+        @error('id_tiket')<p class="font-body text-label-md text-accent-amber mt-xs">{{ $message }}</p>@enderror
+      </div>
+
+      <div class="md:col-span-2">
+        <label for="nama_lengkap" class="{{ $labelClass }}">Nama Lengkap *</label>
+        <input type="text" name="nama_lengkap" id="nama_lengkap" required value="{{ old('nama_lengkap', $peserta->nama_lengkap) }}" class="{{ $inputClass }}">
+        @error('nama_lengkap')<p class="font-body text-label-md text-accent-amber mt-xs">{{ $message }}</p>@enderror
+      </div>
+
+      <div>
+        <label for="email" class="{{ $labelClass }}">Alamat Email *</label>
+        <input type="email" name="email" id="email" required value="{{ old('email', $peserta->email) }}" class="{{ $inputClass }}">
+        @error('email')<p class="font-body text-label-md text-accent-amber mt-xs">{{ $message }}</p>@enderror
+      </div>
+
+      <div>
+        <label for="no_hp" class="{{ $labelClass }}">No. HP / WhatsApp *</label>
+        <input type="text" name="no_hp" id="no_hp" required value="{{ old('no_hp', $peserta->no_hp) }}" class="{{ $inputClass }}">
+        @error('no_hp')<p class="font-body text-label-md text-accent-amber mt-xs">{{ $message }}</p>@enderror
+      </div>
+
+      <div>
+        <label for="institusi" class="{{ $labelClass }}">Institusi / Perusahaan *</label>
+        <input type="text" name="institusi" id="institusi" required value="{{ old('institusi', $peserta->institusi) }}" class="{{ $inputClass }}">
+        @error('institusi')<p class="font-body text-label-md text-accent-amber mt-xs">{{ $message }}</p>@enderror
+      </div>
+
+      <div>
+        <label for="status_pembayaran" class="{{ $labelClass }}">Status Pembayaran</label>
+        <select name="status_pembayaran" id="status_pembayaran" class="{{ $inputClass }}">
+          @foreach(['Menunggu', 'Lunas', 'Batal'] as $st)
+            <option value="{{ $st }}" @selected(old('status_pembayaran', $peserta->status_pembayaran) === $st)>{{ $st }}</option>
+          @endforeach
+        </select>
+      </div>
+
+      <div class="md:col-span-2 flex items-center justify-end gap-md pt-sm">
+        <a href="{{ route('peserta.index') }}" class="min-h-[44px] inline-flex items-center px-base py-sm rounded-button border border-border-subtle text-ink-secondary font-body text-body-md hover:bg-canvas-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          Batal
+        </a>
+        <button type="submit" class="min-h-[44px] px-xl py-md rounded-button bg-primary text-on-primary font-headline text-body-md hover:bg-primary-dark active:scale-[0.98] transition-colors duration-state-change ease-state-change shadow-[0_10px_22px_-6px_rgba(111,38,252,0.38)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          Simpan Perubahan
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+@endsection

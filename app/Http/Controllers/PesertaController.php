@@ -9,54 +9,58 @@ use Illuminate\Support\Facades\Auth;
 
 class PesertaController extends Controller
 {
-    public function index()
+    private function rules(): array
     {
-        $user = Auth::user();
-
-        // RBAC & ABAC: Peserta hanya melihat data pendaftaran miliknya sendiri.
-        // Admin dapat melihat seluruh pendaftar.
-        if ($user->isPeserta()) {
-            $pesertas = Peserta::with('ticket')
-                ->where(function ($query) use ($user) {
-                    $query->where('user_id', $user->id)
-                          ->orWhere('email', $user->email);
-                })
-                ->latest()
-                ->get();
-        } else {
-            $pesertas = Peserta::with('ticket')->latest()->get();
-        }
-
-        return view('peserta.index', compact('pesertas'));
-    }
-
-    public function create()
-    {
-        $tickets = Ticket::all();
-        return view('peserta.create', compact('tickets'));
-    }
-
-    public function store(Request $request)
-    {
-        $request->validate([
+        return [
             'id_tiket'          => 'required|exists:tickets,id',
             'nama_lengkap'      => 'required|string|max:100',
             'email'             => 'required|email|max:100',
             'no_hp'             => 'required|string|max:20',
             'institusi'         => 'required|string|max:100',
             'status_pembayaran' => 'nullable|in:Menunggu,Lunas,Batal',
-        ]);
+        ];
+    }
 
-        $data = $request->only([
-            'id_tiket',
-            'nama_lengkap',
-            'email',
-            'no_hp',
-            'institusi',
-            'status_pembayaran',
-        ]);
+    public function index()
+    {
+        $user = Auth::user();
 
-        Peserta::create($data);
+        // RBAC & ABAC: Peserta hanya melihat data miliknya, pengelola melihat semua.
+        $query = Peserta::with('ticket')->latest();
+
+        if ($user->isPeserta()) {
+            $query->where(function ($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('email', $user->email);
+            });
+        }
+
+        $pesertas = $query->get();
+        $tickets  = Ticket::withCount('pesertas')->get(); // untuk form tambah di halaman index
+
+        return view('peserta.index', compact('pesertas', 'tickets'));
+    }
+
+    public function create()
+    {
+        $tickets = Ticket::withCount('pesertas')->get();
+        return view('peserta.create', compact('tickets'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate($this->rules());
+        $user = Auth::user();
+
+        // Peserta tidak boleh menentukan status pembayaran sendiri.
+        if ($user->isPeserta()) {
+            $validated['status_pembayaran'] = 'Menunggu';
+            $validated['user_id'] = $user->id;
+        } else {
+            $validated['status_pembayaran'] = $validated['status_pembayaran'] ?? 'Menunggu';
+        }
+
+        Peserta::create($validated);
 
         return redirect()->route('peserta.index')
             ->with('success', 'Pendaftaran peserta berhasil disimpan!');
@@ -71,7 +75,7 @@ class PesertaController extends Controller
     public function edit(Peserta $peserta)
     {
         $this->authorize('update', $peserta);
-        $tickets = Ticket::all();
+        $tickets = Ticket::withCount('pesertas')->get();
         return view('peserta.edit', compact('peserta', 'tickets'));
     }
 
@@ -79,16 +83,14 @@ class PesertaController extends Controller
     {
         $this->authorize('update', $peserta);
 
-        $request->validate([
-            'id_tiket'          => 'required|exists:tickets,id',
-            'nama_lengkap'      => 'required|string|max:100',
-            'email'             => 'required|email|max:100',
-            'no_hp'             => 'required|string|max:20',
-            'institusi'         => 'required|string|max:100',
-            'status_pembayaran' => 'nullable|in:Menunggu,Lunas,Batal',
-        ]);
+        $validated = $request->validate($this->rules());
 
-        $peserta->update($request->all());
+        // Hanya pengelola yang boleh mengubah status pembayaran.
+        if (Auth::user()->isPeserta()) {
+            unset($validated['status_pembayaran']);
+        }
+
+        $peserta->update($validated);
 
         return redirect()->route('peserta.index')
             ->with('success', 'Data peserta berhasil diperbarui!');
@@ -103,4 +105,3 @@ class PesertaController extends Controller
             ->with('success', 'Data peserta berhasil dihapus!');
     }
 }
-
