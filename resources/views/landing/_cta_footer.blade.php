@@ -79,9 +79,6 @@
             <span class="brand-mark" aria-hidden="true">E+</span>
             <span class="brand-wordmark">Event<span>App</span></span>
         </a>
-        <p>
-            Sistem Pengelolaan Event &amp; Workshop — Kelompok 8 PAW S1 Sistem Informasi, Telkom University.
-        </p>
     </div>
 
     <div class="footer-col">
