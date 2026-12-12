@@ -107,6 +107,10 @@ Route::middleware(['auth', 'active', 'role:admin'])->group(function () {
     Route::get('/peserta/{peserta}/edit', [PesertaController::class, 'edit'])->name('peserta.edit')->whereNumber('peserta');
     Route::put('/peserta/{peserta}', [PesertaController::class, 'update'])->name('peserta.update')->whereNumber('peserta');
     Route::delete('/peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy')->whereNumber('peserta');
+   
+    Route::get('/api/speakers', function () {
+    return \App\Models\Speaker::all();
+});
 });
 Route::get('/api/peserta', function () {
     return \App\Models\Peserta::all();
