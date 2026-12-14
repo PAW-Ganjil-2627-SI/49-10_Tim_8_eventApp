@@ -1,78 +1,82 @@
-@extends('layouts.app')
+@extends('layouts.eventapp')
 
-@section('title', 'Tambah Pembicara Baru')
+@section('title', 'EventApp — Tambah Pembicara')
+@section('page_title', 'Pembicara & Narasumber')
 
 @section('content')
-<div class="max-w-2xl mx-auto my-6">
-    <div class="bg-white p-8 rounded-xl shadow-md border border-gray-100">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-xl font-bold text-gray-800">Tambah Pembicara Baru</h2>
-            <a href="{{ route('speakers.index') }}" class="text-xs text-gray-600 hover:text-blue-600">&larr; Kembali</a>
-        </div>
+<div class="flex flex-col gap-lg max-w-3xl mx-auto w-full">
 
-        <form action="{{ route('speakers.store') }}" method="POST" class="space-y-4">
-            @csrf
-
-            <div>
-                <label for="nama" class="block font-semibold text-xs text-gray-700 mb-1">Nama Lengkap &amp; Gelar:</label>
-                <input type="text" name="nama" id="nama" value="{{ old('nama') }}" required
-                       placeholder="Contoh: Dr. Ir. Syafiq Ahmad, M.Kom."
-                       class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="email" class="block font-semibold text-xs text-gray-700 mb-1">Alamat Email:</label>
-                    <input type="email" name="email" id="email" value="{{ old('email') }}" required
-                           placeholder="speaker@instansi.com"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div>
-                    <label for="no_hp" class="block font-semibold text-xs text-gray-700 mb-1">Nomor Kontak / WhatsApp:</label>
-                    <input type="text" name="no_hp" id="no_hp" value="{{ old('no_hp') }}" required
-                           placeholder="Contoh: 081234567890"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-            </div>
-
-            <div>
-                <label for="topik" class="block font-semibold text-xs text-gray-700 mb-1">Topik Presentasi Workshop:</label>
-                <input type="text" name="topik" id="topik" value="{{ old('topik') }}" required
-                       placeholder="Contoh: Praktik Keamanan Web & Middleware Laravel"
-                       class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label for="institusi" class="block font-semibold text-xs text-gray-700 mb-1">Institusi / Perusahaan Asal:</label>
-                    <input type="text" name="institusi" id="institusi" value="{{ old('institusi') }}" required
-                           placeholder="Contoh: Telkom University"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-
-                <div>
-                    <label for="keahlian" class="block font-semibold text-xs text-gray-700 mb-1">Bidang Keahlian:</label>
-                    <input type="text" name="keahlian" id="keahlian" value="{{ old('keahlian') }}"
-                           placeholder="Contoh: Cybersecurity, Cloud Architecture"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                </div>
-            </div>
-
-            <div>
-                <label for="portofolio" class="block font-semibold text-xs text-gray-700 mb-1">Tautan Portofolio / LinkedIn (Opsional):</label>
-                <input type="url" name="portofolio" id="portofolio" value="{{ old('portofolio') }}"
-                       placeholder="https://linkedin.com/in/username"
-                       class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
-
-            <div class="pt-4 text-center">
-                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-md shadow text-sm transition">
-                    Simpan Data Pembicara
-                </button>
-            </div>
-        </form>
+  <section aria-labelledby="create-speaker-heading" class="bg-surface rounded-outer p-xl shadow-[0_10px_30px_-10px_rgba(17,19,34,0.05)] border border-border-subtle">
+    <div class="flex items-center justify-between gap-base mb-lg flex-wrap">
+      <h2 id="create-speaker-heading" class="font-headline text-headline-md text-ink-primary">Tambah Pembicara Baru</h2>
+      <a href="{{ route('speakers.index') }}" class="min-h-[44px] inline-flex items-center gap-xs px-base py-sm rounded-button border border-border-subtle text-ink-secondary font-body text-label-md hover:bg-canvas-bg transition-colors">
+        <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+        <span>Kembali</span>
+      </a>
     </div>
+
+    <form action="{{ route('speakers.store') }}" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-base">
+      @csrf
+
+      <div class="md:col-span-2">
+        <label for="nama" class="block font-body text-label-md text-ink-primary mb-xs">Nama Lengkap &amp; Gelar *</label>
+        <input id="nama" name="nama" type="text" value="{{ old('nama') }}" required placeholder="cth. Dr. Ir. Syafiq Ahmad, M.Kom."
+               class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary placeholder:text-ink-secondary focus:border-primary focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        @error('nama') <p class="font-body text-label-md text-red-600 mt-xs">{{ $message }}</p> @enderror
+      </div>
+
+      <div>
+        <label for="email" class="block font-body text-label-md text-ink-primary mb-xs">Alamat Email *</label>
+        <input id="email" name="email" type="email" value="{{ old('email') }}" required placeholder="speaker@instansi.com"
+               class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary placeholder:text-ink-secondary focus:border-primary focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        @error('email') <p class="font-body text-label-md text-red-600 mt-xs">{{ $message }}</p> @enderror
+      </div>
+
+      <div>
+        <label for="no_hp" class="block font-body text-label-md text-ink-primary mb-xs">Nomor Kontak / WhatsApp *</label>
+        <input id="no_hp" name="no_hp" type="text" value="{{ old('no_hp') }}" required placeholder="cth. 081234567890"
+               class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary tabular-nums placeholder:text-ink-secondary focus:border-primary focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        @error('no_hp') <p class="font-body text-label-md text-red-600 mt-xs">{{ $message }}</p> @enderror
+      </div>
+
+      <div class="md:col-span-2">
+        <label for="topik" class="block font-body text-label-md text-ink-primary mb-xs">Topik Presentasi Workshop *</label>
+        <input id="topik" name="topik" type="text" value="{{ old('topik') }}" required placeholder="cth. Praktik Keamanan Web &amp; Middleware Laravel"
+               class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary placeholder:text-ink-secondary focus:border-primary focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        @error('topik') <p class="font-body text-label-md text-red-600 mt-xs">{{ $message }}</p> @enderror
+      </div>
+
+      <div>
+        <label for="institusi" class="block font-body text-label-md text-ink-primary mb-xs">Institusi / Perusahaan Asal *</label>
+        <input id="institusi" name="institusi" type="text" value="{{ old('institusi') }}" required placeholder="cth. Telkom University"
+               class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary placeholder:text-ink-secondary focus:border-primary focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        @error('institusi') <p class="font-body text-label-md text-red-600 mt-xs">{{ $message }}</p> @enderror
+      </div>
+
+      <div>
+        <label for="keahlian" class="block font-body text-label-md text-ink-primary mb-xs">Bidang Keahlian</label>
+        <input id="keahlian" name="keahlian" type="text" value="{{ old('keahlian') }}" placeholder="cth. Cybersecurity, Cloud Architecture"
+               class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary placeholder:text-ink-secondary focus:border-primary focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        @error('keahlian') <p class="font-body text-label-md text-red-600 mt-xs">{{ $message }}</p> @enderror
+      </div>
+
+      <div class="md:col-span-2">
+        <label for="portofolio" class="block font-body text-label-md text-ink-primary mb-xs">Tautan Portofolio / LinkedIn (Opsional)</label>
+        <input id="portofolio" name="portofolio" type="url" value="{{ old('portofolio') }}" placeholder="https://linkedin.com/in/username"
+               class="w-full h-11 px-md rounded-control bg-surface border border-border-subtle font-body text-body-md text-ink-primary placeholder:text-ink-secondary focus:border-primary focus:ring-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+        @error('portofolio') <p class="font-body text-label-md text-red-600 mt-xs">{{ $message }}</p> @enderror
+      </div>
+
+      <div class="md:col-span-2 flex items-center justify-end gap-md pt-sm">
+        <a href="{{ route('speakers.index') }}" class="min-h-[44px] inline-flex items-center px-base py-sm rounded-button border border-border-subtle text-ink-secondary font-body text-body-md hover:bg-canvas-bg transition-colors">
+          Batal
+        </a>
+        <button type="submit" class="min-h-[44px] px-xl py-md rounded-button bg-primary text-on-primary font-headline text-body-md hover:bg-primary-dark active:scale-[0.98] transition-colors duration-state-change shadow-[0_10px_22px_-6px_rgba(111,38,252,0.38)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          Simpan Data Pembicara
+        </button>
+      </div>
+    </form>
+  </section>
+
 </div>
 @endsection
-
