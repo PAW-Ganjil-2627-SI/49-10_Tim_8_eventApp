@@ -108,3 +108,10 @@ Route::middleware(['auth', 'active', 'role:admin'])->group(function () {
     Route::put('/peserta/{peserta}', [PesertaController::class, 'update'])->name('peserta.update')->whereNumber('peserta');
     Route::delete('/peserta/{peserta}', [PesertaController::class, 'destroy'])->name('peserta.destroy')->whereNumber('peserta');
 });
+
+// ==========================================
+// 4. PUBLIC API ENDPOINT (TUGAS PENDAHULUAN MODUL 5)
+// ==========================================
+Route::get('/api/events', function () {
+    return \App\Models\Event::all();
+});
