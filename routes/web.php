@@ -120,3 +120,7 @@ Route::get('/api/tickets', function () {
 Route::get('/api/peserta', function () {
     return \App\Models\Peserta::all();
 });
+
+Route::get('/api/events', function () {
+    return \App\Models\Event::all();
+});
