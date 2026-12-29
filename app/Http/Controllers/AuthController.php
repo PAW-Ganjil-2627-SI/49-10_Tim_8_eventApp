@@ -64,14 +64,13 @@ class AuthController extends Controller
             'nama'     => 'required|string|max:100',
             'email'    => 'required|string|email|max:100|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'role'     => 'nullable|in:peserta,admin',
         ]);
 
         $user = User::create([
             'nama'      => $validated['nama'],
             'email'     => $validated['email'],
             'password'  => Hash::make($validated['password']),
-            'role'      => $validated['role'] ?? 'peserta',
+            'role'      => 'peserta',
             'is_active' => true,
         ]);
 
@@ -80,7 +79,7 @@ class AuthController extends Controller
         $target = $this->resolveIntendedRedirect($request, $user);
 
         return redirect($target)
-            ->with('success', 'Registrasi berhasil! Akun Anda aktif sebagai ' . ucfirst($user->role) . '.');
+            ->with('success', 'Registrasi berhasil! Akun Anda aktif sebagai Peserta.');
     }
 
     /**

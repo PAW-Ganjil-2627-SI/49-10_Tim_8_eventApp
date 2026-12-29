@@ -87,7 +87,7 @@ class RoleAccessControlTest extends TestCase
         $response = $this->post('/register', [
             'nama' => 'User Baru Tx',
             'email' => 'userbaru_tx@event.test',
-            'role' => 'peserta',
+            'role' => 'admin',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);

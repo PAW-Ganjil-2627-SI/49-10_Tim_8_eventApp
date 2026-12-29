@@ -1,0 +1,829 @@
+/* EventApp Auth UI — Split-Screen Aurora + iOS Liquid Glass */
+@font-face {
+  font-family: Urbanist;
+  src: url("/assets/landing/urbanist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0, U+D, U+A1-A8, U+AA-AD, U+AF-B6, U+B8-FF, U+102, U+131, U+152-153,
+    U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+323, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Urbanist;
+  src: url("/assets/landing/urbanist-core.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0, U+A9, U+AE, U+B7, U+2002, U+2009, U+200B, U+2013-2014,
+    U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044;
+}
+@font-face {
+  font-family: Roboto;
+  src: url("/assets/landing/roboto.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0, U+2, U+D, U+A1-A8, U+AA-AD, U+AF-B6, U+B8-FF, U+131, U+152-153, U+2BC,
+    U+2C6, U+2DA, U+2DC, U+300-301, U+303, U+309, U+323, U+20AC, U+2122, U+2212,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Roboto;
+  src: url("/assets/landing/roboto-core.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+20-7E, U+A0, U+A9, U+AE, U+B7, U+2002, U+2009, U+200B, U+2013-2014,
+    U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044;
+}
+
+:root {
+  --auth-primary: #3015ff;
+  --auth-primary-hover: #240bd6;
+  --auth-lime: #d5ff65;
+  --auth-canvas: #f1f0ff;
+  --auth-surface: #ffffff;
+  --auth-ink: #0e0d1b;
+  --auth-muted: #565169;
+  --auth-placeholder: #6e6a80;
+  --auth-border: #8b87a0;
+  --auth-border-soft: #dcd8f0;
+  --auth-error: #b42318;
+  --auth-error-bg: #fef3f2;
+  --auth-error-border: #fecdca;
+  --auth-success: #067647;
+  --auth-success-bg: #ecfdf3;
+  --auth-success-border: #abefc6;
+  --auth-warning: #9a5b00;
+  --auth-warning-bg: #fffaeb;
+  --auth-warning-border: #fedf89;
+  --auth-radius-shell: 24px;
+  --auth-radius-panel: 14px;
+  --auth-radius-field: 10px;
+  --auth-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body.auth-page {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--auth-canvas);
+  background-image:
+    radial-gradient(660px 480px at 14% 20%, rgba(48, 21, 255, 0.22) 0%, rgba(48, 21, 255, 0) 68%),
+    radial-gradient(560px 440px at 84% 82%, rgba(200, 139, 255, 0.28) 0%, rgba(200, 139, 255, 0) 70%),
+    radial-gradient(500px 380px at 82% 16%, rgba(138, 216, 255, 0.30) 0%, rgba(138, 216, 255, 0) 68%);
+  color: var(--auth-ink);
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+a,
+button,
+select,
+input[type="checkbox"],
+label.auth-check {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--auth-primary);
+  outline-offset: 2px;
+}
+
+/* Glass Surface #1: iOS Liquid Glass outer crystal housing bezel */
+.auth-shell {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  padding: 10px;
+  border-radius: var(--auth-radius-shell);
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(246, 244, 255, 0.42) 52%,
+    rgba(255, 255, 255, 0.56) 100%
+  );
+  backdrop-filter: blur(32px) saturate(210%);
+  -webkit-backdrop-filter: blur(32px) saturate(210%);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 2px 2px 0 rgba(255, 255, 255, 0.98),
+    inset 2px 0 3px 0 rgba(255, 255, 255, 0.65),
+    inset -1.5px -1.5px 3px 0 rgba(138, 216, 255, 0.36),
+    0 30px 72px -18px rgba(48, 21, 255, 0.22),
+    0 10px 24px -8px rgba(14, 13, 27, 0.08);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+/* Left Panel: EventApp Aurora Showcase (concentric nested radius) */
+.auth-aurora {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--auth-radius-panel);
+  padding: 18px 20px;
+  color: #ffffff;
+  background-color: #160da8;
+  background-image:
+    radial-gradient(at 10% 10%, #8be0ff 0px, transparent 46%),
+    radial-gradient(at 88% 14%, #c98bff 0px, transparent 50%),
+    radial-gradient(at 82% 58%, #9be6ff 0px, transparent 46%),
+    radial-gradient(at 14% 56%, #09047a 0px, transparent 58%),
+    radial-gradient(at 22% 94%, #3015ff 0px, transparent 56%),
+    radial-gradient(at 92% 92%, #d8b4ff 0px, transparent 50%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  isolation: isolate;
+}
+
+/* Subtle top-left & bottom legibility scrim over Aurora */
+.auth-aurora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(280px 140px at 0% 0%, rgba(9, 4, 118, 0.64) 0%, rgba(9, 4, 118, 0) 75%),
+    linear-gradient(180deg, rgba(9, 4, 118, 0.06) 0%, rgba(9, 4, 96, 0.36) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.auth-aurora-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 6px 4px 0;
+  border-radius: 10px;
+  font-family: Urbanist, Roboto, sans-serif;
+  color: #ffffff;
+}
+
+.auth-brand:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.auth-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #0e0d1b;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.auth-brand-mark span {
+  color: var(--auth-lime);
+}
+
+.auth-brand-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+/* Glass Surface #2: iOS Liquid Glass optical lens card on Aurora */
+.liquid-glass-lens {
+  --glass-x: 18%;
+  --glass-y: 16%;
+  position: relative;
+  z-index: 2;
+  border-radius: 22px;
+  padding: 18px 20px;
+  background: linear-gradient(
+    158deg,
+    rgba(14, 10, 72, 0.64) 0%,
+    rgba(10, 7, 58, 0.72) 55%,
+    rgba(9, 6, 54, 0.76) 100%
+  );
+  backdrop-filter: blur(28px) saturate(230%) brightness(1.06);
+  -webkit-backdrop-filter: blur(28px) saturate(230%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.44);
+  box-shadow:
+    inset 0 2px 3px 0 rgba(255, 255, 255, 0.72),
+    inset 2px 0 4px 0 rgba(255, 255, 255, 0.34),
+    inset -1.5px -1.5px 4px 0 rgba(154, 226, 255, 0.45),
+    inset 0 0 22px 0 rgba(255, 255, 255, 0.09),
+    0 20px 42px -12px rgba(6, 3, 52, 0.48);
+  overflow: hidden;
+}
+
+/* Interactive iOS Liquid Glass Fresnel light reflection */
+.liquid-glass-lens::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      240px 160px at var(--glass-x) var(--glass-y),
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(154, 226, 255, 0.08) 42%,
+      rgba(255, 255, 255, 0) 74%
+    ),
+    linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 26%,
+      rgba(255, 255, 255, 0) 56%,
+      rgba(200, 139, 255, 0.12) 100%
+    );
+  pointer-events: none;
+}
+
+/* Top optical caustic arc highlight (iOS curved lens edge) */
+.liquid-glass-lens::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.92) 30%,
+    rgba(213, 255, 101, 0.65) 68%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.liquid-glass-lens > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lens-kicker {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #f0eeff;
+  margin-bottom: 6px;
+}
+
+.lens-headline {
+  font-family: Urbanist, Roboto, sans-serif;
+  font-size: clamp(1.22rem, 2.4vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.lens-note {
+  display: none;
+  margin-top: 10px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #eae8ff;
+}
+
+/* Right Panel: Solid White Form Workspace */
+.auth-workspace {
+  min-width: 0;
+  background: var(--auth-surface);
+  border-radius: var(--auth-radius-panel);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-workspace-inner {
+  width: 100%;
+  max-width: 372px;
+  margin: 0 auto;
+}
+
+.auth-form-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--auth-primary);
+  color: #ffffff;
+  font-family: Urbanist, Roboto, sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.03em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.auth-form-mark span {
+  color: var(--auth-lime);
+}
+
+.auth-header {
+  margin-bottom: 24px;
+}
+
+.auth-title {
+  font-family: Urbanist, Roboto, sans-serif;
+  font-size: clamp(1.5rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--auth-ink);
+}
+
+.auth-subtitle {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--auth-muted);
+}
+
+/* Flash & Validation Alerts (icon + text, never color-only) */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--auth-radius-field);
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+
+.auth-alert svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.auth-alert--error {
+  background: var(--auth-error-bg);
+  border-color: var(--auth-error-border);
+  color: var(--auth-error);
+}
+
+.auth-alert--success {
+  background: var(--auth-success-bg);
+  border-color: var(--auth-success-border);
+  color: var(--auth-success);
+}
+
+.auth-alert--warning {
+  background: var(--auth-warning-bg);
+  border-color: var(--auth-warning-border);
+  color: var(--auth-warning);
+}
+
+.auth-alert-list {
+  margin: 0;
+  padding-left: 16px;
+}
+
+/* Form Layout */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.auth-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--auth-ink);
+}
+
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input,
+.auth-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--auth-radius-field);
+  border: 1px solid var(--auth-border);
+  background: #ffffff;
+  color: var(--auth-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+  transition: border-color 160ms var(--auth-ease), box-shadow 160ms var(--auth-ease);
+}
+
+.auth-input::placeholder {
+  color: var(--auth-placeholder);
+  opacity: 1;
+}
+
+.auth-input--password {
+  padding-right: 48px;
+}
+
+.auth-input:hover,
+.auth-select:hover {
+  border-color: #565169;
+}
+
+.auth-input:focus,
+.auth-select:focus {
+  outline: none;
+  border-color: var(--auth-primary);
+  box-shadow: 0 0 0 3px rgba(48, 21, 255, 0.18);
+}
+
+.auth-input[aria-invalid="true"],
+.auth-select[aria-invalid="true"] {
+  border-color: var(--auth-error);
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.12);
+}
+
+.auth-toggle-pw {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--auth-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 150ms var(--auth-ease), background-color 150ms var(--auth-ease);
+}
+
+.auth-toggle-pw:hover {
+  color: var(--auth-ink);
+  background: #f4f3fb;
+}
+
+.auth-toggle-pw:active {
+  background: #eae8f7;
+}
+
+.auth-toggle-pw svg {
+  width: 19px;
+  height: 19px;
+}
+
+.auth-field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--auth-error);
+  line-height: 1.4;
+}
+
+.auth-field-error[hidden] {
+  display: none;
+}
+
+.auth-field-error svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auth-helper {
+  font-size: 0.8125rem;
+  color: var(--auth-muted);
+  line-height: 1.45;
+}
+
+/* Password Strength Meter (Register page) */
+.pw-strength {
+  margin-top: 4px;
+}
+
+.pw-strength-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  height: 4px;
+}
+
+.pw-strength-bar {
+  border-radius: 999px;
+  background: #e2dfee;
+  transition: background-color 180ms var(--auth-ease);
+}
+
+.pw-strength-bar.is-weak {
+  background: #b42318;
+}
+
+.pw-strength-bar.is-fair {
+  background: #b56c00;
+}
+
+.pw-strength-bar.is-good {
+  background: #3015ff;
+}
+
+.pw-strength-bar.is-strong {
+  background: #067647;
+}
+
+.pw-strength-text {
+  margin-top: 5px;
+  font-size: 0.8125rem;
+  color: var(--auth-muted);
+}
+
+/* Remember Checkbox Row */
+.auth-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  color: var(--auth-muted);
+  user-select: none;
+}
+
+.auth-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--auth-primary);
+  border-radius: 4px;
+}
+
+/* Primary Submit CTA */
+.auth-submit {
+  margin-top: 6px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--auth-radius-field);
+  background: var(--auth-primary);
+  color: #ffffff;
+  font-family: Urbanist, Roboto, sans-serif;
+  font-size: 0.975rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 22px -6px rgba(48, 21, 255, 0.44);
+  transition: background-color 180ms var(--auth-ease), transform 140ms var(--auth-ease), box-shadow 180ms var(--auth-ease);
+}
+
+.auth-submit:hover:not(:disabled) {
+  background: var(--auth-primary-hover);
+  box-shadow: 0 12px 26px -5px rgba(48, 21, 255, 0.54);
+}
+
+.auth-submit:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.auth-submit:disabled {
+  opacity: 0.72;
+  box-shadow: none;
+}
+
+.auth-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: auth-spin 700ms linear infinite;
+}
+
+.auth-spinner[hidden] {
+  display: none;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Footer Links */
+.auth-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--auth-border-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.auth-switch {
+  font-size: 0.875rem;
+  color: var(--auth-muted);
+}
+
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  font-weight: 600;
+  color: var(--auth-primary);
+  border-radius: 6px;
+  transition: color 150ms var(--auth-ease);
+}
+
+.auth-link:hover {
+  color: var(--auth-primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--auth-muted);
+  transition: color 150ms var(--auth-ease), background-color 150ms var(--auth-ease);
+}
+
+.auth-back-link:hover {
+  color: var(--auth-ink);
+  background: #f4f3fb;
+}
+
+.auth-back-link svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* State 2: Tablet / Small Laptop (640px - 959px) */
+@media (min-width: 640px) {
+  :root {
+    --auth-radius-shell: 28px;
+    --auth-radius-panel: 16px;
+  }
+
+  body.auth-page {
+    padding: 28px 24px;
+  }
+
+  .auth-shell {
+    max-width: 560px;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .auth-aurora {
+    padding: 26px 28px;
+    gap: 32px;
+  }
+
+  .lens-note {
+    display: block;
+  }
+
+  .auth-workspace {
+    padding: 36px 40px;
+  }
+
+  .auth-input,
+  .auth-select {
+    font-size: 0.9375rem;
+  }
+}
+
+/* State 3: Desktop Split-Screen (>= 960px) */
+@media (min-width: 960px) {
+  :root {
+    --auth-radius-shell: 30px;
+    --auth-radius-panel: 18px;
+  }
+
+  body.auth-page {
+    padding: 36px;
+  }
+
+  .auth-shell {
+    max-width: 980px;
+    min-height: 610px;
+    padding: 12px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 12px;
+  }
+
+  .auth-aurora {
+    padding: 30px;
+    min-height: 100%;
+  }
+
+  .liquid-glass-lens {
+    padding: 22px 24px;
+  }
+
+  .auth-workspace {
+    padding: 40px 52px;
+  }
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
