@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Sistem Pengelolaan Event & Workshop')</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind CSS Lokal (Offline-Safe) -->
+    <script src="{{ asset('vendor/tailwindcss.js') }}"></script>
 </head>
 <body class="bg-slate-100 min-h-screen font-sans text-gray-800 flex flex-col justify-between">
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>@yield('title', 'EventApp — Sistem Pengelolaan Event & Workshop')</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="{{ asset('vendor/tailwindcss.js') }}"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
 globalThis.tailwind.config = {
@@ -53,10 +53,10 @@ globalThis.tailwind.config = {
         '2xl': '32px',
       },
       fontFamily: {
-        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
-        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
-        'body': ['"Inter"', 'sans-serif'],
-        'label': ['"Inter"', 'sans-serif'],
+        'display': ['"Urbanist"', '"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Urbanist"', '"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Roboto"', '"Inter"', 'sans-serif'],
+        'label': ['"Roboto"', '"Inter"', 'sans-serif'],
       },
       fontSize: {
         'kpi-display': ['32px', { lineHeight: '37px', letterSpacing: '-0.8px', fontWeight: '700' }],
@@ -83,11 +83,32 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="{{ asset('vendor/lucide.min.js') }}"></script>
   <style>
+    @font-face {
+      font-family: Urbanist;
+      src: url("{{ asset('assets/landing/urbanist.woff2') }}") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: Urbanist;
+      src: url("{{ asset('assets/landing/urbanist-core.woff2') }}") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: Roboto;
+      src: url("{{ asset('assets/landing/roboto.woff2') }}") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: Roboto;
+      src: url("{{ asset('assets/landing/roboto-core.woff2') }}") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .teardrop-badge {
       border-radius: 50% 50% 50% 6px;
