@@ -194,6 +194,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <i data-lucide="user-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Profil Akun</span>
         </a>
+
+        <div class="my-xs border-t border-border-subtle" aria-hidden="true"></div>
+
+        <a href="{{ route('landing') }}" class="w-full min-h-[44px] flex items-center gap-md px-base py-md rounded-control text-ink-secondary hover:bg-primary-soft hover:text-primary font-body text-body-md transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2">
+          <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span>Landing Page</span>
+        </a>
       </nav>
 
       <!-- Active Role Indicator & Logout Card in Sidebar Bottom -->
